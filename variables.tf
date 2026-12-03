@@ -85,11 +85,51 @@ EOT
   validation {
     condition = alltrue([
       for k, v in var.recovery_services_vaults : (
+        can(regex("^[-\\w._()]+$", v.resource_group_name))
+      )
+    ])
+    error_message = "[from resourcegroups.ValidateName: must match ^[-\\w._()]+$]"
+  }
+  validation {
+    condition = alltrue([
+      for k, v in var.recovery_services_vaults : (
+        v.identity == null || (contains(["UserAssigned", "SystemAssigned", "SystemAssigned, UserAssigned"], v.identity.type))
+      )
+    ])
+    error_message = "must be one of: UserAssigned, SystemAssigned, SystemAssigned, UserAssigned"
+  }
+  validation {
+    condition = alltrue([
+      for k, v in var.recovery_services_vaults : (
+        v.immutability == null || (contains(["Disabled", "Locked", "Unlocked"], v.immutability))
+      )
+    ])
+    error_message = "must be one of: Disabled, Locked, Unlocked"
+  }
+  validation {
+    condition = alltrue([
+      for k, v in var.recovery_services_vaults : (
         v.tags == null || (length(v.tags) <= 50)
       )
     ])
     error_message = "[from tags.Validate: invalid when len(value) > 50]"
   }
-  # Note: 16 additional provider-side validators are enforced at apply time but not mirrored as validation{} blocks here (bespoke or non-mechanically-translatable).
+  validation {
+    condition = alltrue([
+      for k, v in var.recovery_services_vaults : (
+        contains(["RS0", "Standard"], v.sku)
+      )
+    ])
+    error_message = "must be one of: RS0, Standard"
+  }
+  validation {
+    condition = alltrue([
+      for k, v in var.recovery_services_vaults : (
+        v.storage_mode_type == null || (contains(["GeoRedundant", "LocallyRedundant", "ZoneRedundant"], v.storage_mode_type))
+      )
+    ])
+    error_message = "must be one of: GeoRedundant, LocallyRedundant, ZoneRedundant"
+  }
+  # Note: 11 additional provider-side validators are enforced at apply time but not mirrored as validation{} blocks here (bespoke or non-mechanically-translatable).
 }
 
